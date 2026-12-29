@@ -32,6 +32,24 @@ const has = (o: Item) => Object.values(o).some(v => String(v).trim())
 const range = (a: string, b: string) =>
   [a, b].map(x => String(x || '').trim()).filter(Boolean).join(' – ')
 
+// Whether a section has anything to print. Empty ones are left off the page.
+export function isShown(r: Resume, key: SectionKey): boolean {
+  if (key === 'summary' || key === 'coursework') return !!r[key].trim()
+  if (key === 'achievements') return lines(r.achievements).length > 0
+  if (key === 'skills') return r.skills.some(s => s.items.trim())
+  if (key === 'certifications') return r.certifications.some(c => c.name.trim())
+  return r[key].some(has)
+}
+
+// Where a section lands when moved up or down: past the next one that is on the
+// page, so every click changes something. Returns -1 if it cannot move that way.
+export function moveTarget(r: Resume, key: SectionKey, d: -1 | 1): number {
+  const order = r.settings.order
+  let j = order.indexOf(key) + d
+  if (isShown(r, key)) while (j >= 0 && j < order.length && !isShown(r, order[j])) j += d
+  return j >= 0 && j < order.length ? j : -1
+}
+
 export const logoSrc = (userLogo?: string) => userLogo || COLLEGE.logo
 
 function makeLink(linkStyle: string) {

@@ -22,7 +22,7 @@ import {
   BASICS, LINK_FIELDS, SECTIONS, blankItem, normalise, sample, title,
   type Db, type Field, type Resume, type SectionKey,
 } from '@/lib/model'
-import { logoSrc } from '@/lib/render'
+import { moveTarget, logoSrc } from '@/lib/render'
 import { cn } from '@/lib/utils'
 
 type Update = (fn: (r: Resume, db: Db) => void) => void
@@ -178,9 +178,10 @@ export function Editor({ db, resume: r, update, checks }: Props) {
     })
   const moveSection = (key: SectionKey, d: -1 | 1) =>
     update(res => {
-      const o = res.settings.order, i = o.indexOf(key), j = i + d
-      if (j < 0 || j >= o.length) return;
-      [o[i], o[j]] = [o[j], o[i]]
+      const o = res.settings.order, j = moveTarget(res, key, d)
+      if (j < 0) return
+      o.splice(o.indexOf(key), 1)
+      o.splice(j, 0, key)
     })
 
   const onLogoFile = (file?: File) => {
@@ -312,7 +313,7 @@ export function Editor({ db, resume: r, update, checks }: Props) {
             <Button variant="outline" size="sm" className="w-fit" onClick={() => update(x => { x.links.push({ label: '', url: '' }) })}><Plus /> Add link</Button>
           </Section>
 
-          {order.map((key, idx) => {
+          {order.map(key => {
             const s = SECTIONS[key]
             const t = title(r, key)
             return (
@@ -323,8 +324,8 @@ export function Editor({ db, resume: r, update, checks }: Props) {
                     <Input id={`title-${key}`} className="w-full" value={r.settings.titles[key] ?? ''} placeholder={s.title} autoComplete="off"
                       onChange={e => update(x => { x.settings.titles[key] = e.target.value })} />
                   </div>
-                  <Button variant="outline" size="icon" aria-label={`Move ${t} up`} disabled={idx === 0} onClick={() => moveSection(key, -1)}><ArrowUp /></Button>
-                  <Button variant="outline" size="icon" aria-label={`Move ${t} down`} disabled={idx === order.length - 1} onClick={() => moveSection(key, 1)}><ArrowDown /></Button>
+                  <Button variant="outline" size="icon" aria-label={`Move ${t} up`} disabled={moveTarget(r, key, -1) < 0} onClick={() => moveSection(key, -1)}><ArrowUp /></Button>
+                  <Button variant="outline" size="icon" aria-label={`Move ${t} down`} disabled={moveTarget(r, key, 1) < 0} onClick={() => moveSection(key, 1)}><ArrowDown /></Button>
                 </div>
                 {s.hint && <Hint>{s.hint}</Hint>}
                 {s.kind === 'text' ? (
