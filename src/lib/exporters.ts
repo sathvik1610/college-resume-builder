@@ -25,8 +25,8 @@ export function toText(r: Resume): string {
       block.push(`${e.school}, ${e.location}`, `${e.degree} | ${e.score} | ${range(e.start, e.end)}`))
     if (key === 'certifications') r.certifications.filter(c => c.name.trim()).forEach(c =>
       block.push('- ' + [c.name, c.issuer, c.date].filter(Boolean).join(', ')))
-    if (key === 'projects') r.projects.filter(has).forEach(p => {
-      block.push([p.name, p.tech, p.link, p.date].filter(Boolean).join(' | '))
+    if (key === 'projects' || key === 'research') r[key].filter(has).forEach(p => {
+      block.push([p.name, plain(p.tech), p.link, p.date].filter(Boolean).join(' | '))
       lines(p.bullets).forEach(x => block.push('- ' + x))
     })
     if (key === 'experience' || key === 'leadership') r[key].filter(has).forEach(e => {

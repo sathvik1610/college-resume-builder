@@ -64,6 +64,11 @@ export function resumeHTML(r: Resume, userLogo?: string): string {
     return `<div class="entry">${row(left, esc(range(e.start, e.end)), 'head')}${bullets(e.bullets)}</div>`
   }).join('')
 
+  const works = (list: Item[]) => list.filter(has).map(p =>
+    `<div class="entry">${row(
+      `<b>${esc(p.name)}</b>${p.tech ? ` | <i>${richHtml(p.tech)}</i>` : ''}${p.link.trim() ? ' | ' + link(p.link, p.linkText.trim() || guessLabel(p.link)) : ''}`,
+      esc(p.date), 'head')}${bullets(p.bullets)}</div>`).join('')
+
   const RENDER: Record<SectionKey, () => string> = {
     summary: () => r.summary.trim() ? `<p>${richHtml(r.summary.trim())}</p>` : '',
     education: () => r.education.filter(has).map(e =>
@@ -76,10 +81,8 @@ export function resumeHTML(r: Resume, userLogo?: string): string {
         ? `<div class="skills">${l.map(s => `<p class="skill">${s.label.trim() ? `<b>${esc(s.label.trim())}:</b> ` : ''}${esc(s.items.trim())}</p>`).join('')}</div>`
         : ''
     },
-    projects: () => r.projects.filter(has).map(p =>
-      `<div class="entry">${row(
-        `<b>${esc(p.name)}</b>${p.tech ? ` | <i>${esc(p.tech)}</i>` : ''}${p.link.trim() ? ' | ' + link(p.link, p.linkText.trim() || guessLabel(p.link)) : ''}`,
-        esc(p.date), 'head')}${bullets(p.bullets)}</div>`).join(''),
+    projects: () => works(r.projects),
+    research: () => works(r.research),
     experience: () => roles(r.experience),
     leadership: () => roles(r.leadership),
     certifications: () => {

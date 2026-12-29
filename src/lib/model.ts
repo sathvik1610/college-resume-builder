@@ -22,7 +22,7 @@ export interface SectionDef {
 
 export type SectionKey =
   | 'summary' | 'education' | 'coursework' | 'skills' | 'projects' | 'experience'
-  | 'leadership' | 'certifications' | 'achievements'
+  | 'leadership' | 'certifications' | 'achievements' | 'research'
 
 export interface Settings {
   template: 'classic' | 'modern'
@@ -50,6 +50,7 @@ export interface Resume {
   education: Item[]
   skills: Item[]
   projects: Item[]
+  research: Item[]
   experience: Item[]
   leadership: Item[]
   certifications: Item[]
@@ -98,6 +99,14 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
     { k: 'date', l: 'Date (optional)', ph: 'Mar 2025' },
     { k: 'bullets', l: 'Bullets (one per line)', w: 'full', t: 'area', rows: 4 },
   ] },
+  research: { title: 'Research and Publications', kind: 'list', fields: [
+    { k: 'name', l: 'Paper title', w: 'full' },
+    { k: 'tech', l: 'Venue and status' },
+    { k: 'link', l: 'Link (optional)' },
+    { k: 'linkText', l: 'Link text (optional)' },
+    { k: 'date', l: 'Date (optional)' },
+    { k: 'bullets', l: 'Bullets (one per line)', w: 'full', t: 'area', rows: 3 },
+  ] },
   experience: { title: 'Experience', kind: 'list', fields: [
     { k: 'role', l: 'Role', ph: 'Software Intern' },
     { k: 'org', l: 'Company' },
@@ -124,7 +133,7 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
 }
 
 export const DEFAULT_ORDER: SectionKey[] = [
-  'summary', 'education', 'coursework', 'skills', 'projects', 'experience', 'certifications', 'achievements', 'leadership',
+  'summary', 'education', 'coursework', 'skills', 'projects', 'experience', 'certifications', 'achievements', 'leadership', 'research',
 ]
 
 export const blankItem = (key: SectionKey): Item =>
@@ -152,6 +161,7 @@ export function blankResume(name?: string): Resume {
     education: [{ ...blankItem('education'), school: COLLEGE.name, location: COLLEGE.location }],
     skills: ['Languages', 'Frameworks and tools', 'Databases'].map(label => ({ label, items: '' })),
     projects: [blankItem('projects')],
+    research: [blankItem('research')],
     experience: [blankItem('experience')],
     leadership: [blankItem('leadership')],
     certifications: [blankItem('certifications')],

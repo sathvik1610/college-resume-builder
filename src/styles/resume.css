@@ -19,7 +19,7 @@
   color: #000;
   font-family: var(--ff);
   font-size: var(--fs);
-  line-height: 1.22;
+  line-height: 1.38;
   transform-origin: top left;
   overflow-wrap: anywhere;
   -webkit-font-smoothing: antialiased;
@@ -84,7 +84,7 @@
   --ra: #0b2f8f;
   --ff: Arial, Helvetica, "Liberation Sans", sans-serif;
   font-size: calc(var(--fs) - .75pt);
-  line-height: 1.28;
+  line-height: 1.44;
 }
 .page.t-modern header { text-align: left; }
 .page.t-modern h1 { font-size: 2em; font-weight: 700; font-variant: normal; color: var(--ra); letter-spacing: -.01em; }
